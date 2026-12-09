@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+           http://www.liquibase.org/xml/ns/dbchangelog
+           http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <include file="init/0000-create-schema.sql" relativeToChangelogFile="true"/>
+    <include file="init/0001-create-ai-job.sql" relativeToChangelogFile="true"/>
+    <include file="init/0002-create-repository-embedding.sql" relativeToChangelogFile="true"/>
+    <include file="init/0003-add-pgvector-repository-embedding.sql" relativeToChangelogFile="true"/>
+    <include file="init/0004-create-slack-conversation-context-state.sql" relativeToChangelogFile="true"/>
+    <include file="init/0005-add-git-provider-support.sql" relativeToChangelogFile="true"/>
+    <include file="init/0006-add-ai-job-execution-control.sql" relativeToChangelogFile="true"/>
+    <include file="init/0007-create-slack-task-queue.sql" relativeToChangelogFile="true"/>
+    <include file="init/0008-add-slack-task-queue-retention-index.sql" relativeToChangelogFile="true"/>
+    <include file="init/0009-add-repository-index-generations.sql" relativeToChangelogFile="true"/>
+    <include file="init/0010-configurable-embedding-dimensions.sql" relativeToChangelogFile="true"/>
+</databaseChangeLog>

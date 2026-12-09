@@ -1,0 +1,142 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  config:
+    import: "optional:file:.env[.properties]"
+  application:
+    name: faire
+  datasource:
+    url: "jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:${POSTGRES_DB:faire}}"
+    username: ${DB_USER:${POSTGRES_USER:postgres}}
+    password: ${DB_PASS:${POSTGRES_PASSWORD:1234}}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  liquibase:
+    change-log: "classpath:db/changelog/db.changelog-master.xml"
+    parameters:
+      embeddingDimensions: ${FAIRE_REPOSITORY_INDEX_EMBEDDING_DIMENSIONS:1536}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+slack:
+  enabled: ${SLACK_ENABLED:true}
+  mode: ${SLACK_MODE:}
+  bot-token: ${SLACK_BOT_TOKEN:}
+  app-token: ${SLACK_APP_TOKEN:}
+  user-token: ${SLACK_USER_TOKEN:}
+  owner-user-id: ${SLACK_OWNER_USER_ID:}
+  bot-user-id: ${SLACK_BOT_USER_ID:}
+  allowed-user-ids: ${SLACK_ALLOWED_USER_IDS:}
+  allowed-channel-ids: ${SLACK_ALLOWED_CHANNEL_IDS:}
+  context-message-limit: ${SLACK_CONTEXT_MESSAGE_LIMIT:20}
+  polling-interval-ms: ${SLACK_POLLING_INTERVAL_MS:10000}
+  polling-initial-delay-ms: ${SLACK_POLLING_INITIAL_DELAY_MS:5000}
+  polling-lookback-seconds: ${SLACK_POLLING_LOOKBACK_SECONDS:60}
+  polling-search-count: ${SLACK_POLLING_SEARCH_COUNT:50}
+  polling-channel-ids: ${SLACK_POLLING_CHANNEL_IDS:}
+  polling-conversation-types: ${SLACK_POLLING_CONVERSATION_TYPES:public_channel,private_channel}
+
+faire:
+  external:
+    http-connect-timeout: ${FAIRE_EXTERNAL_HTTP_CONNECT_TIMEOUT:PT5S}
+    http-read-timeout: ${FAIRE_EXTERNAL_HTTP_READ_TIMEOUT:PT30S}
+    slack-request-timeout: ${FAIRE_EXTERNAL_SLACK_REQUEST_TIMEOUT:PT30S}
+    git-command-timeout: ${FAIRE_EXTERNAL_GIT_COMMAND_TIMEOUT:PT2M}
+    docker-command-timeout: ${FAIRE_EXTERNAL_DOCKER_COMMAND_TIMEOUT:PT30S}
+    process-termination-grace-period: ${FAIRE_EXTERNAL_PROCESS_TERMINATION_GRACE_PERIOD:PT5S}
+    retry-max-attempts: ${FAIRE_EXTERNAL_RETRY_MAX_ATTEMPTS:3}
+    retry-initial-delay: ${FAIRE_EXTERNAL_RETRY_INITIAL_DELAY:PT0.5S}
+    retry-max-delay: ${FAIRE_EXTERNAL_RETRY_MAX_DELAY:PT5S}
+    max-captured-output-chars: ${FAIRE_EXTERNAL_MAX_CAPTURED_OUTPUT_CHARS:20000}
+  git:
+    provider: ${FAIRE_GIT_PROVIDER:}
+    repository-url: ${FAIRE_GIT_REPOSITORY_URL:}
+    repository-id: ${FAIRE_GIT_REPOSITORY_ID:}
+    target-branch: ${FAIRE_GIT_TARGET_BRANCH:}
+    gitlab:
+      token: ${GITLAB_TOKEN:}
+      api-base-url: ${GITLAB_API_BASE_URL:https://gitlab.com/api/v4}
+      legacy-repository-url: ${GITLAB_REPOSITORY_URL:}
+      legacy-project-id: ${GITLAB_PROJECT_ID:}
+      legacy-target-branch: ${GITLAB_TARGET_BRANCH:}
+      membership-only: ${FAIRE_GIT_GITLAB_MEMBERSHIP_ONLY:true}
+    github:
+      token: ${GITHUB_TOKEN:}
+      api-base-url: ${GITHUB_API_BASE_URL:https://api.github.com}
+  agent:
+    max-parallel-jobs: ${FAIRE_AGENT_MAX_PARALLEL_JOBS:5}
+    queue:
+      poll-interval: ${FAIRE_AGENT_QUEUE_POLL_INTERVAL:PT1S}
+      poll-initial-delay: ${FAIRE_AGENT_QUEUE_POLL_INITIAL_DELAY:PT1S}
+      retry-delay: ${FAIRE_AGENT_QUEUE_RETRY_DELAY:PT5S}
+      retention-period: ${FAIRE_AGENT_QUEUE_RETENTION_PERIOD:P30D}
+      cleanup-interval: ${FAIRE_AGENT_QUEUE_CLEANUP_INTERVAL:PT6H}
+    job:
+      worker-id: ${FAIRE_AI_JOB_WORKER_ID:}
+      lease-duration: ${FAIRE_AI_JOB_LEASE_DURATION:PT2M}
+      heartbeat-interval: ${FAIRE_AI_JOB_HEARTBEAT_INTERVAL:PT30S}
+      execution-timeout: ${FAIRE_AI_JOB_EXECUTION_TIMEOUT:PT30M}
+      recovery-interval: ${FAIRE_AI_JOB_RECOVERY_INTERVAL:PT1M}
+    runner:
+      workspace-root: ${FAIRE_AGENT_RUNNER_WORKSPACE_ROOT:workspaces}
+      scripts-root: ${FAIRE_AGENT_RUNNER_SCRIPTS_ROOT:scripts}
+      branch-prefix: ${FAIRE_AGENT_RUNNER_BRANCH_PREFIX:ai/job-}
+      git-user-name: ${FAIRE_AGENT_RUNNER_GIT_USER_NAME:fAIre Agent}
+      git-user-email: ${FAIRE_AGENT_RUNNER_GIT_USER_EMAIL:agent@faiare.dev}
+      ai-agent: ${FAIRE_AI_AGENT:}
+      codex-model: ${FAIRE_CODEX_MODEL:}
+      codex-auth-mode: ${FAIRE_CODEX_AUTH_MODE:cache}
+      codex-access-token: ${CODEX_ACCESS_TOKEN:}
+      open-ai-api-key: ${OPENAI_API_KEY:}
+      claude-model: ${FAIRE_CLAUDE_MODEL:}
+      claude-auth-mode: ${FAIRE_CLAUDE_AUTH_MODE:access-token}
+      claude-access-token: ${CLAUDE_CODE_OAUTH_TOKEN:}
+      anthropic-api-key: ${ANTHROPIC_API_KEY:}
+    repositories:
+      default-repository:
+        name: ${FAIRE_AGENT_DEFAULT_REPOSITORY_NAME:}
+        url: ${FAIRE_GIT_REPOSITORY_URL:}
+        repository-id: ${FAIRE_GIT_REPOSITORY_ID:}
+      fallback-to-default-repository: ${FAIRE_AGENT_REPOSITORIES_FALLBACK_TO_DEFAULT_REPOSITORY:false}
+      min-routing-score: ${FAIRE_AGENT_REPOSITORIES_MIN_ROUTING_SCORE:0.20}
+      min-routing-score-margin: ${FAIRE_AGENT_REPOSITORIES_MIN_ROUTING_SCORE_MARGIN:0.02}
+      routing-candidate-chunks: ${FAIRE_AGENT_REPOSITORIES_ROUTING_CANDIDATE_CHUNKS:50}
+      routing-max-matches: ${FAIRE_AGENT_REPOSITORIES_ROUTING_MAX_MATCHES:5}
+      routing-query-max-chars: ${FAIRE_AGENT_REPOSITORIES_ROUTING_QUERY_MAX_CHARS:12000}
+  repository-index:
+    enabled: ${FAIRE_REPOSITORY_INDEX_ENABLED:true}
+    index-on-startup: ${FAIRE_REPOSITORY_INDEX_INDEX_ON_STARTUP:true}
+    refresh-enabled: ${FAIRE_REPOSITORY_INDEX_REFRESH_ENABLED:true}
+    refresh-interval-ms: ${FAIRE_REPOSITORY_INDEX_REFRESH_INTERVAL_MS:21600000}
+    refresh-initial-delay-ms: ${FAIRE_REPOSITORY_INDEX_REFRESH_INITIAL_DELAY_MS:1800000}
+    workspace-root: ${FAIRE_REPOSITORY_INDEX_WORKSPACE_ROOT:workspaces/repository-index}
+    embedding-provider: ${FAIRE_REPOSITORY_INDEX_EMBEDDING_PROVIDER:openai}
+    openai-api-base-url: ${FAIRE_REPOSITORY_INDEX_OPENAI_API_BASE_URL:https://api.openai.com/v1}
+    openai-api-key: ${OPENAI_API_KEY:}
+    voyage-api-base-url: ${FAIRE_REPOSITORY_INDEX_VOYAGE_API_BASE_URL:https://api.voyageai.com/v1}
+    voyage-api-key: ${VOYAGE_API_KEY:}
+    discover-repositories: ${FAIRE_REPOSITORY_INDEX_DISCOVER_REPOSITORIES:true}
+    include-archived-repositories: ${FAIRE_REPOSITORY_INDEX_INCLUDE_ARCHIVED_REPOSITORIES:false}
+    repositories-per-page: ${FAIRE_REPOSITORY_INDEX_REPOSITORIES_PER_PAGE:100}
+    max-discovered-repositories: ${FAIRE_REPOSITORY_INDEX_MAX_DISCOVERED_REPOSITORIES:100}
+    repository-allowlist: "${FAIRE_REPOSITORY_INDEX_REPOSITORY_ALLOWLIST:}"
+    file-allowlist: "${FAIRE_REPOSITORY_INDEX_FILE_ALLOWLIST:README*,package.json,pom.xml,build.gradle*,settings.gradle*,tsconfig.json,next.config*,Dockerfile,docs/**,src/**,app/**,pages/**,components/**,features/**,modules/**,lib/**,services/**,controllers/**,routes/**,api/**,server/**,client/**,shared/**,ui/**}"
+    file-denylist: "${FAIRE_REPOSITORY_INDEX_FILE_DENYLIST:**/.env,**/.env.*,**/*credential*,**/*secret*,**/*.pem,**/*.key,**/*.p12,**/*.pfx,**/id_rsa*,**/id_ed25519*}"
+    embedding-model: ${FAIRE_REPOSITORY_INDEX_EMBEDDING_MODEL:text-embedding-3-small}
+    embedding-dimensions: ${FAIRE_REPOSITORY_INDEX_EMBEDDING_DIMENSIONS:1536}
+    embedding-batch-size: ${FAIRE_REPOSITORY_INDEX_EMBEDDING_BATCH_SIZE:50}
+    max-file-bytes: ${FAIRE_REPOSITORY_INDEX_MAX_FILE_BYTES:200000}
+    max-chunk-chars: ${FAIRE_REPOSITORY_INDEX_MAX_CHUNK_CHARS:6000}
+    max-chunks-per-repository: ${FAIRE_REPOSITORY_INDEX_MAX_CHUNKS_PER_REPOSITORY:300}
+    max-source-files-per-repository: ${FAIRE_REPOSITORY_INDEX_MAX_SOURCE_FILES_PER_REPOSITORY:200}

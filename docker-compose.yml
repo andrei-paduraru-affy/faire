@@ -1,0 +1,81 @@
+services:
+  database:
+    ports:
+      - "5432:5432"
+    image: pgvector/pgvector:pg18-trixie
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-1234}
+      POSTGRES_DB: ${POSTGRES_DB:-faire}
+    volumes:
+      - faire-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  application:
+    image: faire-app:local
+    build:
+      context: .
+      args:
+        FAIRE_AI_AGENT: ${FAIRE_AI_AGENT:?FAIRE_AI_AGENT must be set to codex or claude}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_HOST: database
+      DB_PORT: 5432
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-faire}
+      SPRING_DOCKER_COMPOSE_ENABLED: false
+      # Also required at runtime: the application shells out to `docker compose run`, which
+      # re-evaluates this file inside the container.
+      FAIRE_AI_AGENT: ${FAIRE_AI_AGENT:?FAIRE_AI_AGENT must be set to codex or claude}
+      SLACK_ENABLED: ${SLACK_ENABLED:-true}
+      FAIRE_REPOSITORY_INDEX_ENABLED: ${FAIRE_REPOSITORY_INDEX_ENABLED:-true}
+      FAIRE_AGENT_RUNNER_WORKSPACE_ROOT: /workspace
+      FAIRE_AGENT_RUNNER_SCRIPTS_ROOT: /scripts
+      FAIRE_REPOSITORY_INDEX_WORKSPACE_ROOT: /workspace/repository-index
+    ports:
+      - "${SERVER_PORT:-8080}:${SERVER_PORT:-8080}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - faire-workspaces:/workspace
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:${SERVER_PORT:-8080}/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  runner:
+    image: faire-app:local
+    profiles: ["runner"]
+    environment:
+      GITLAB_TOKEN: ${GITLAB_TOKEN:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+      FAIRE_AGENT_DEBUG: ${FAIRE_AGENT_DEBUG:-}
+    privileged: true
+    working_dir: /workspace
+    volumes:
+      # Codex is the only agent with a shared-login mode. Claude authenticates from the
+      # environment in both of its modes, so it has no credential volume.
+      - faire-codex:/root/.codex
+      - faire-workspaces:/workspace
+    stdin_open: true
+    tty: true
+
+volumes:
+  faire-postgres-data:
+    name: faire-postgres-data
+  faire-codex:
+    name: faire-codex
+  faire-workspaces:
+    name: faire-workspaces
